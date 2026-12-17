@@ -1,4 +1,6 @@
-# ASCII Art Pipeline
+# Risomorphism-1911
+
+An ASCII and Braille renderer by [Ousia Research](https://ousiaresearch.xyz/). [See a film rendered as text](https://ousiaresearch.xyz/design/risomorphism-1911/).
 
 A high-fidelity ASCII rendering foundation for still images, video, and Herm-style animated eikons. Implemented in pure Python with Pillow, NumPy, and rigorous quality gates, integer-resolution scaling, and preset pipelines.
 
