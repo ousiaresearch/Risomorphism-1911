@@ -4,6 +4,35 @@ An ASCII and Braille renderer by [Ousia Research](https://ousiaresearch.xyz/). [
 
 A high-fidelity ASCII rendering foundation for still images, video, and Herm-style animated eikons. Implemented in pure Python with Pillow, NumPy, and rigorous quality gates, integer-resolution scaling, and preset pipelines.
 
+## 0.2.0 · Living Eikons
+
+Turn a steel helmet and watch the firelight cross its visor. The surface moves, but the dots stay on the same grid. [Watch the MP4](https://github.com/ousiaresearch/Risomorphism-1911/releases/download/v0.2.0/Living-Eikons.mp4) or run the example below.
+
+![The Sentinel, The Oracle and Anima turning under changing light](docs/living/sculpture.gif)
+
+### Render a text frame
+
+From the repository root, with Python 3.11+ in a virtual environment:
+
+```sh
+python -m pip install -e .
+ascii-pipeline scene examples/living/0/plate.json --pose 0.8 0 --time 2 --out visor.txt --proof visor.png --data visor.json
+```
+
+![The Sentinel as a Braille print](examples/living/0/neutral.png)
+
+The Python command reads a PNG or [layered scene](SCENE.md). Change `--screen` between `fixed`, `bayer` and `blue`, or choose `--format ascii`, `d30` or `braille`. The text stores characters; the JSON preserves ink choices. Time is absolute, so you can render the same frame twice without replaying a sequence.
+
+### Turn the sculpture
+
+Run `python -m http.server 8000 --bind 127.0.0.1` from this checkout and open [the local example](http://127.0.0.1:8000/sculpture/demo.html). Pause and drag the slider to separate camera motion from the light cycle.
+
+The [JavaScript rasterizer](sculpture/relief.js) projects a 161 × 161 mesh, resolves occlusion, computes highlights from the depth gradient and screens the result into coloured dots. It renders a front surface, not a complete 360° object. This is a separate raster path, not a claim that a terminal can colour every dot in one character. The demo needs no model download. The images below compare screens, motion and viewpoints across the collection.
+
+![Three screens on the visor, three phases of Icarus and three views of the Oracle](docs/living/studies.jpg)
+
+Living Eikons artwork: Ousia Research. Source studies made with GPT Image 2; relative depth estimated with [Depth Anything V2 Small](https://huggingface.co/onnx-community/depth-anything-v2-small). No model weights included. Artwork shown for demonstration; no edition or ownership rights are conveyed.
+
 ## Features
 
 - **Four curated presets**: `stroke-clarity` (high-contrast direct), `d30-dense` (block-mode dense), `braille-detail` (4× effective resolution), `eikon-motion` (video pipeline)

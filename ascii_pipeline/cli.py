@@ -14,6 +14,8 @@ from .video_modes import build_eikon_from_frames, build_eikon_from_video
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog='ascii-pipeline')
     sub = parser.add_subparsers(dest='cmd')
+    from .scene import register
+    register(sub)
 
     presets = sub.add_parser('presets', help='List canonical presets')
     presets.add_argument('--verbose', action='store_true')
@@ -66,6 +68,13 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
+    if args.cmd == 'scene':
+        from .scene import export
+        try:
+            export(args)
+        except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:
+            parser.error(str(exc))
+        return
 
     if args.cmd == 'presets':
         for name, preset in PRESETS.items():

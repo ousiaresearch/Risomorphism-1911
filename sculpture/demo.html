@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>The Sentinel · Risomorphism-1911</title
+  ><style>
+    body {
+      background: #09090c;
+      color: #efe1c7;
+      text-align: center;
+    }
+    canvas {
+      display: block;
+      margin: auto;
+      width: min(90vw, 62vh);
+      touch-action: pan-y;
+    }
+    button {
+      padding: 0.6em;
+      margin: 0.6em;
+    }
+    input {
+      width: min(50vw, 20em);
+    }
+  </style>
+  <h1>The Sentinel</h1>
+  <canvas
+    width="960"
+    height="1200"
+    aria-label="A steel helmet in moving firelight"
+  ></canvas
+  ><label>Turn <input type="range" min="-100" max="100" value="0" /></label
+  ><button>Play</button>
+  <p role="status">Loading relief…</p>
+  <script src="relief.js"></script>
+  <script>
+    const canvas = document.querySelector("canvas"),
+      ctx = canvas.getContext("2d"),
+      button = document.querySelector("button"),
+      range = document.querySelector("input");
+    async function pixels(name) {
+      const img = new Image();
+      img.src = "../examples/living/0/" + name + ".png";
+      await img.decode();
+      const temp = document.createElement("canvas");
+      temp.width = temp.height = 480;
+      const g = temp.getContext("2d");
+      g.drawImage(img, 24, 90, 480, 480, 0, 0, 480, 480);
+      return g
+        .getImageData(0, 0, 480, 480)
+        .data.filter((_, i) => (name === "depth" ? i % 4 === 0 : i % 4 !== 3));
+    }
+    Promise.all([pixels("subject"), pixels("depth")])
+      .then(([source, depth]) => {
+        let play = !matchMedia("(prefers-reduced-motion:reduce)").matches,
+          seconds = 0,
+          last = 0,
+          id = 0;
+        const frame = ctx.createImageData(960, 1200);
+        function draw() {
+          const data = relief(
+            source,
+            depth,
+            240,
+            0,
+            seconds,
+            range.value / 100,
+            0,
+            0,
+          );
+          frame.data.fill(0);
+          for (let i = 0; i < 72000; i++) {
+            if (!data[i * 4]) continue;
+            let p = (Math.floor(i / 240) * 4 * 960 + (i % 240) * 4) * 4;
+            for (const offset of [
+              1, 2, 960, 961, 962, 963, 1920, 1921, 1922, 1923, 2881, 2882,
+            ]) {
+              let j = p + offset * 4;
+              frame.data[j] = data[i * 4];
+              frame.data[j + 1] = data[i * 4 + 1];
+              frame.data[j + 2] = data[i * 4 + 2];
+              frame.data[j + 3] = 255;
+            }
+          }
+          ctx.putImageData(frame, 0, 0);
+        }
+        function tick(t) {
+          if (last) seconds += (t - last) / 1000;
+          last = t;
+          draw();
+          id = requestAnimationFrame(tick);
+        }
+        function reset() {
+          cancelAnimationFrame(id);
+          last = 0;
+          button.textContent = play ? "Pause" : "Play";
+          if (play && !document.hidden) id = requestAnimationFrame(tick);
+          else draw();
+        }
+        button.onclick = () => {
+          play = !play;
+          reset();
+        };
+        document.onvisibilitychange = reset;
+        range.oninput = () => {
+          if (!play) draw();
+        };
+        canvas.onpointermove = (e) => {
+          let box = canvas.getBoundingClientRect();
+          range.value = ((e.clientX - box.left) / box.width) * 200 - 100;
+          range.oninput();
+        };
+        document.querySelector("p").textContent =
+          "Move across the visor or use the slider.";
+        reset();
+      })
+      .catch(() => {
+        document.querySelector("p").textContent =
+          "Serve the repository root over local HTTP as described in README.md.";
+      });
+  </script>
+</html>

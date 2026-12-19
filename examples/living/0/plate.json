@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "id": "the-sentinel",
+  "sourceSize": [
+    528,
+    660
+  ],
+  "crop": [
+    24,
+    30,
+    480,
+    600
+  ],
+  "seed": 1911,
+  "cellAspect": 0.5,
+  "grids": [
+    120,
+    80
+  ],
+  "palette": [
+    "#F1EBDD",
+    "#F0C578",
+    "#B4A5FF"
+  ],
+  "screen": "blue",
+  "gamma": 0.48,
+  "loop": 8,
+  "states": {
+    "idle": 1,
+    "quiet": 0
+  },
+  "credit": "Ousia Research / GPT Image 2 / Depth Anything V2 Small",
+  "fallback": "braille",
+  "layers": [
+    {
+      "rgba": "subject.png",
+      "depth": "depth.png",
+      "foil": "foil.png",
+      "emissive": "light.png",
+      "travel": 12,
+      "overscan": 20
+    }
+  ]
+}
